@@ -6,7 +6,7 @@ import (
 )
 
 func TestKeys_ReturnsAllKeysSorted(t *testing.T){
-	store := NewStore()
+	store := NewStore(2)
 	store.Set("c", "3")
 	store.Set("a", "1")
 	store.Set("b", "2")
@@ -22,7 +22,7 @@ func TestKeys_ReturnsAllKeysSorted(t *testing.T){
 }
 
 func TestKeys_EmptyStore(t *testing.T){
-	store :=  NewStore()
+	store :=  NewStore(2)
 
 	// store.Set("c", "3")
 	got := store.keys()
@@ -41,7 +41,7 @@ func TestKeys_EmptyStore(t *testing.T){
 
 
 func TestSetGet_RoundTrip(t *testing.T) {
-	store := NewStore()
+	store := NewStore(2)
 
 	store.Set("key1", "value1")
 	got, _ := store.Get("key1")

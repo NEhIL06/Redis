@@ -6,8 +6,9 @@ import(
 
 
 func main() {
-
-	s := NewStore()
+	// tiers := map[string]int{"free": 2, "Pro": 10, "Max": 100}
+	 
+	s := NewStore(2)
 
 	s.Set("name", "John Doe")
 	val,exists := s.Get("name")
@@ -18,4 +19,7 @@ func main() {
 	s.Delete("name")
 	
 	fmt.Printf("Go KV Store\n")
+
+
+	
 }

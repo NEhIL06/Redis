@@ -8,9 +8,12 @@ import (
 
 
 var ErrKeyDoesNotExist = errors.New("Key does not exist")
+var ErrEmptyKey = errors.New("Key cannot be empty") 
+var ErrstoreFull = errors.New("Store at max Capacity")
 
 type Store struct {
-	data map[string]string
+	data map[string]string;
+	maxSize int
 }
 
 func (s *Store) keys() []string {
@@ -24,7 +27,10 @@ func (s *Store) keys() []string {
 	return keys
 }	
 
-func (s *Store) Get(key string) (string, error){ // This is a form a syntactic sugar in Go. 
+func (s *Store) Get(key string) (string, error){ // This is a form a syntactic sugar in Go.
+	if(key == ""){
+		return "", ErrEmptyKey
+	} 
 	val, ok := s.data[key]
 	if !ok {
 		return "",  errors.New("Key does not exists")
@@ -35,7 +41,13 @@ func (s *Store) Get(key string) (string, error){ // This is a form a syntactic s
 func (s *Store) Set(key string, value string) (bool,error) {
 	// to be implemented later on
 	if(key == "" || value == ""){
-		return false, errors.New("key or value is Empty string")
+		return false, ErrEmptyKey
+	}
+
+	_ , exists := s.Get(key) // basically is the key exists it thows no err
+
+	if s.maxSize > 0 && s.Len() >= s.maxSize && exists==nil {
+		return false, ErrstoreFull
 	}
 	s.data[key] = value
 	return true, nil
@@ -85,8 +97,9 @@ func (s *Store) Delete(key string) (bool) {
 	return false
 }
 
-func NewStore() *Store {
+func NewStore(maxSize int) *Store {
 	return &Store{
 		data: make(map[string]string),
+		maxSize: maxSize,
 	}
 }
