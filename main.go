@@ -1,25 +1,45 @@
 package main
 
-import(
+import (
+	"encoding/base64"
 	"fmt"
+	// "github.com/store/ttl"
+	"github.com/store/kv"
+	"github.com/store"
 )
+
 
 
 func main() {
 	// tiers := map[string]int{"free": 2, "Pro": 10, "Max": 100}
 	 
-	s := NewStore(2)
+	s := CreateStore()
+	
 
-	s.Set("name", "John Doe")
-	val,exists := s.Get("name")
-	if(exists!=nil){
-		fmt.Printf("Value for key 'name' is: %s\n", val)
+	encrupted, err := SetKeyWithEncryption(s, "a", "This shit's about be encrypted")
+
+	if err != nil {
+		fmt.Println(err)
+		return
 	}
-	s.Get("name")
-	s.Delete("name")
-	
-	fmt.Printf("Go KV Store\n")
 
+	fmt.Println(encrupted)
+}
 
-	
+func CreateStore() store.Storer{
+	plain := kv.NewStore(20)
+	logger := NewLoggingMiddleware(plain)
+	return logger
+}
+
+func SetKeyWithEncryption(store store.Storer, key,val string) (string, error) {
+	encoded :=  base64.StdEncoding.EncodeToString([]byte(val))
+
+	if err := store.Set(key,encoded); err!=nil {
+		return "", err
+	}
+	store.Len()
+	store.Get("key")
+
+	return store.Get(key)
 }
