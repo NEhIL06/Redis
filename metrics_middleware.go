@@ -1,6 +1,11 @@
 package main
 
-import "github.com/store"
+import (
+	"fmt"
+	"time"
+
+	"github.com/store"
+)
 
 
 type MetricsMiddleware struct {
@@ -9,6 +14,11 @@ type MetricsMiddleware struct {
 	setCalls int 
 	deleteCalls int
 	lenCalls int
+
+	getMisses int
+
+	totalGetLatency time.Duration
+	totalSetLatency time.Duration
 }
 
 
@@ -18,13 +28,22 @@ func NewMetricsMiddeware(inner store.Storer) *MetricsMiddleware {
 
 
 func (m *MetricsMiddleware) Get(key string) (string, error) {
+	start := time.Now()
 	val, err :=m.inner.Get(key)
+	m.totalGetLatency+=time.Since(start)
+
+	if err!= nil{
+		m.getMisses++
+	}
 	m.getCalls++
 	return val,err
 }
 
 func (m *MetricsMiddleware) Set(key string, val string) (error) {
+	start := time.Now()
 	err := m.inner.Set(key,val)
+	m.totalSetLatency+=time.Since(start)
+
 	m.setCalls++
 	return err
 } 
@@ -40,4 +59,21 @@ func (m *MetricsMiddleware) Len() int{
 	return length 
 }
 
-func (m *MetricsMiddleware) 
+func (m *MetricsMiddleware) Keys() []string {
+	return m.inner.Keys()
+}
+
+func (m *MetricsMiddleware) Report() {
+	fmt.Printf("Total getCalls: (%d) & Total getMisses: (%d)",m.getCalls, m.getMisses)
+	fmt.Printf("Total setCalls: (%d)", m.setCalls)
+	fmt.Printf("Total deleteCalls: (%d)", m.deleteCalls)
+	fmt.Printf("Total lenCalls: (%d)", m.lenCalls)
+
+	if(m.getCalls>0){
+		fmt.Printf("Avg. getCall Latency: %v", m.totalGetLatency/time.Duration(m.getCalls))
+	}
+
+	if m.setCalls>0 {
+		fmt.Printf("Avg. setCall Latency: %v",  m.totalSetLatency/time.Duration(m.setCalls))
+	}
+}

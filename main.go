@@ -22,14 +22,16 @@ func main() {
 		fmt.Println(err)
 		return
 	}
-
+	
 	fmt.Println(encrupted)
 }
 
 func CreateStore() store.Storer{
 	plain := kv.NewStore(20)
 	logger := NewLoggingMiddleware(plain)
-	return logger
+	metrics := NewMetricsMiddeware(logger)
+	metrics.Report()
+	return metrics
 }
 
 func SetKeyWithEncryption(store store.Storer, key,val string) (string, error) {
